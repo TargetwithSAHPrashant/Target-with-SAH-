@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TARGET WITH SAH - Full Length Mock</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f0f2f5; color: #333; }
+        
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .btn { padding: 12px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 15px; }
+        .btn-blue { background-color: #1a73e8; color: white; transition: 0.2s; }
+        .btn-blue:hover { background-color: #1557b0; }
+        .btn-red { background-color: #d93025; color: white; transition: 0.2s; }
+        .btn-red:hover { background-color: #b3261e; }
+        .btn-outline { background-color: transparent; border: 1px solid #555; color: #333; transition: 0.2s; }
+        .btn-outline:hover { background-color: #e0e0e0; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        /* App Header */
+        header { background-color: #111827; color: white; padding: 10px 15px; display: flex; align-items: center; justify-content: space-between; border-bottom: 4px solid #d93025; position: sticky; top: 0; z-index: 50; }
+        .header-left { display: flex; align-items: center; gap: 10px; }
+        .header-titles h1 { font-size: 18px; color: #facc15; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .header-titles p { font-size: 11px; color: #9ca3af; }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .timer-box { background: rgba(255,255,255,0.1); padding: 5px 10px; border-radius: 4px; font-family: monospace; font-size: 16px; border: 1px solid rgba(255,255,255,0.2); }
+
+        /* Container */
+        .container { max-width: 800px; margin: 0 auto; background-color: white; min-height: 100vh; position: relative; padding-bottom: 70px; box-shadow: 0 0 15px rgba(0,0,0,0.05); }
+
+        .content-padding { padding: 20px; }
+        
+        /* Quiz Area */
+        .quiz-top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: #f8f9fa; border-bottom: 1px solid #e5e7eb; }
+        .subject-badge { background: #e0e7ff; color: #4338ca; padding: 4px 10px; border-radius: 15px; font-size: 12px; font-weight: bold; border: 1px solid #c7d2fe; }
+        .marks-badge { display: flex; gap: 8px; font-size: 12px; font-weight: bold; }
+        .mark-pos { color: #1e8e3e; }
+        .mark-neg { color: #d93025; }
+
+        .question-area { padding: 20px; font-size: 15px; line-height: 1.6; border-bottom: 1px solid #eee; background: #fff; }
+        .q-format-badge { display: inline-block; background: #fef08a; color: #854d0e; padding: 2px 8px; font-size: 11px; border-radius: 4px; margin-bottom: 10px; font-weight: bold; }
+        .eng-text { font-weight: 500; color: #111; margin-bottom: 12px; }
+        .hin-text { font-weight: 400; color: #333; }
+        .match-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+        .match-table th, .match-table td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+
+        .options-area { padding: 20px; display: flex; flex-direction: column; gap: 10px; background: #fcfcfc; }
+        .option { border: 1px solid #d1d5db; padding: 12px 15px; border-radius: 8px; cursor: pointer; display: flex; align-items: flex-start; transition: 0.2s; background: #fff; }
+        .option:hover { background: #f3f4f6; }
+        .option.selected { border-color: #1a73e8; background-color: #eff6ff; box-shadow: 0 0 0 1px #1a73e8; }
+        .option-num { margin-right: 15px; font-weight: bold; color: #1a73e8; margin-top: 2px; }
+        .opt-eng { margin-bottom: 3px; color: #111; font-size: 14px; }
+        .opt-hin { color: #555; font-size: 13px; }
+
+        .quiz-bottom-bar { position: fixed; bottom: 0; max-width: 800px; width: 100%; background: white; padding: 12px 20px; border-top: 1px solid #ddd; display: flex; justify-content: space-between; z-index: 50; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 100; backdrop-filter: blur(2px); }
+        .modal-content { background: white; padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 15px; border-bottom: 1px dashed #eee; padding-bottom: 8px; }
+        .modal-actions { display: flex; gap: 15px; margin-top: 25px; }
+        .modal-actions button { flex: 1; }
+
+        /* Analysis & Scorecard */
+        .analysis-card { background: #111827; color: white; padding: 30px 20px; text-align: center; border-bottom: 4px solid #1a73e8; }
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 15px; }
+        .stat-box { background: white; border: 1px solid #eee; padding: 15px 5px; border-radius: 8px; text-align: center; transition: 0.2s; }
+        
+        /* Clickable Stat Boxes Hover Effect */
+        .clickable-stat { cursor: pointer; }
+        .clickable-stat:hover { transform: translateY(-3px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .clickable-stat.correct:hover { border-color: #16a34a; }
+        .clickable-stat.wrong:hover { border-color: #dc2626; }
+        .clickable-stat.skipped:hover { border-color: #6b7280; }
+
+        .stat-box div:first-child { font-size: 11px; color: #666; margin-bottom: 5px; text-transform: uppercase; }
+        .stat-box div:last-child { font-weight: bold; font-size: 20px; color: #111; }
+        
+        .subject-table { width: 100%; border-collapse: collapse; margin-top: 25px; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; }
+        .subject-table th, .subject-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
+        .subject-table th { background-color: #f8f9fa; font-weight: 600; color: #374151; }
+        .col-right { text-align: right; font-weight: bold; }
+        
+        /* Solutions detailed */
+        .filter-tabs { display: flex; background: white; border-bottom: 1px solid #ddd; position: sticky; top: 48px; z-index: 10; }
+        .f-tab { flex: 1; text-align: center; padding: 12px 5px; font-size: 13px; font-weight: bold; cursor: pointer; color: #555; border-bottom: 3px solid transparent; transition: 0.2s; }
+        .f-tab.active { color: #1a73e8; border-bottom-color: #1a73e8; background: #f8fafc; }
+
+        .solution-card { border: 1px solid #e5e7eb; padding: 20px; margin: 15px 20px; border-radius: 8px; background: white; }
+        .sol-points { margin-top: 15px; background: #f8fafc; padding: 15px 20px; border-radius: 8px; border-left: 4px solid #1a73e8; }
+        .sol-points ul { margin-left: 15px; font-size: 14px; color: #333; line-height: 1.6; }
+        .sol-points li { margin-bottom: 8px; padding-left: 5px; }
+        .sol-points .hin-point { color: #555; font-size: 13.5px; margin-bottom: 10px; display: block; border-bottom: 1px dashed #ddd; padding-bottom: 5px; }
+        
+        .empty-msg { text-align: center; padding: 40px 20px; color: #666; font-size: 16px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-left">
+            <div style="font-size: 24px;">🌾</div>
+            <div class="header-titles">
+                <h1>TARGET WITH SAH</h1>
+                <p>Mock Test 2 (Hard Level) - 100 Questions</p>
+            </div>
+        </div>
+        <div class="header-right" id="header-timer-section">
+            <div class="timer-box" id="timer">🕒 120:00</div>
+            <button class="btn btn-red" style="padding: 8px 15px; font-size: 13px;" onclick="showSubmitModal()">Submit</button>
+        </div>
+    </header>
+
+    <!-- View 1: Instructions -->
+    <div id="view-instructions">
+        <div class="content-padding">
+            <h3 style="margin-bottom: 15px; color: #111827; border-bottom: 2px solid #eee; padding-bottom: 10px;">Exam Instructions</h3>
+            <ul style="margin-left: 20px; line-height: 1.8; color: #444; font-size: 15px;">
+                <li>This test contains <strong>100 questions</strong> across 8 distinct subjects.</li>
+                <li>Every question has <strong>5 options</strong> (including 'None of these').</li>
+                <li>Total time allotted is <strong>120 Minutes</strong>.</li>
+                <li><strong>Marking Scheme:</strong> +1.0 mark for correct, <strong>-0.25 (1/4th)</strong> for incorrect.</li>
+                <li>Detailed solutions with extensive points will be provided after submission.</li>
+            </ul>
+            <button class="btn btn-blue" onclick="startTest()" style="width:100%; margin-top:25px; padding: 15px; font-size: 16px;">Start Mock Test</button>
+        </div>
+    </div>
+
+    <!-- View 2: Quiz -->
+    <div id="view-quiz" class="hidden">
+        <div class="quiz-top-bar">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div style="background:#111827; color:white; width:30px; height:30px; border-radius:50%; display:flex; justify-content:center; align-items:center; font-size:14px; font-weight:bold;" id="q-number">1</div>
+                <div class="subject-badge" id="q-subject">Subject</div>
+            </div>
+            <div class="marks-badge">
+                <span class="mark-pos">+ 1.0</span> <span style="color:#ccc;">|</span> <span class="mark-neg">- 0.25</span>
+            </div>
+        </div>
+        <div class="question-area" id="question-text"></div>
+        <div class="options-area" id="options-container"></div>
+        <div style="height: 70px;"></div>
+        
+        <!-- Updated Bottom Bar with Previous Button -->
+        <div class="quiz-bottom-bar">
+            <div style="display: flex; gap: 8px;">
+                <button class="btn btn-outline" onclick="goPrevious()" id="btn-prev">Previous</button>
+                <button class="btn btn-outline" onclick="clearSelection()" id="btn-clear">Clear</button>
+            </div>
+            <button class="btn btn-blue" onclick="saveAndNext()" id="btn-next">Save & Next</button>
+        </div>
+    </div>
+
+    <!-- Submit Modal -->
+    <div id="submit-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 style="text-align:center; margin-bottom:20px; color:#111;">Submit Test?</h3>
+            <div class="modal-row"><span>Total Questions:</span><span style="font-weight:bold;">100</span></div>
+            <div class="modal-row" style="color: #1e8e3e;"><span>Attempted:</span><span id="modal-attempted" style="font-weight:bold;">0</span></div>
+            <div class="modal-row" style="color: #ea4335;"><span>Unattempted:</span><span id="modal-unattempted" style="font-weight:bold;">100</span></div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeSubmitModal()">Cancel</button>
+                <button class="btn btn-red" onclick="finishTest()">Submit Test</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View 3: Scorecard -->
+    <div id="view-analysis" class="hidden">
+        <div class="analysis-card">
+            <h2 style="color: #facc15; margin-bottom: 5px;">Test Submitted!</h2>
+            <div style="font-size:48px; margin:15px 0; font-weight:900;" id="final-score">0 / 100</div>
+            <div style="font-size: 14px; opacity: 0.9; text-transform: uppercase;">Final Score (1/4 Negative)</div>
+        </div>
+        <div class="content-padding">
+            <!-- Clickable Stat Boxes -->
+            <div class="stat-grid">
+                <div class="stat-box clickable-stat correct" onclick="showView('view-solutions', 'correct')" title="Click to view correct answers">
+                    <div>Correct</div><div id="stat-correct" style="color: #16a34a;">0</div>
+                </div>
+                <div class="stat-box clickable-stat wrong" onclick="showView('view-solutions', 'wrong')" title="Click to view incorrect answers">
+                    <div>Wrong</div><div id="stat-wrong" style="color: #dc2626;">0</div>
+                </div>
+                <div class="stat-box clickable-stat skipped" onclick="showView('view-solutions', 'skipped')" title="Click to view skipped answers">
+                    <div>Skipped</div><div id="stat-skipped" style="color: #6b7280;">0</div>
+                </div>
+                <div class="stat-box">
+                    <div>Accuracy</div><div id="stat-accuracy">0%</div>
+                </div>
+            </div>
+            
+            <p style="text-align: center; font-size: 12px; color: #666; margin-top: 10px;">💡 <i>Click on Correct, Wrong, or Skipped box to filter solutions.</i></p>
+
+            <h3 style="margin-top: 25px; margin-bottom: 10px; color: #111827;">Subject-wise Scorecard</h3>
+            <table class="subject-table" id="subject-table-body"></table>
+            <button class="btn btn-blue" style="width:100%; margin-top:25px; padding: 15px;" onclick="showView('view-solutions', 'all')">View All Detailed Solutions</button>
+        </div>
+    </div>
+
+    <!-- View 4: Detailed Solutions -->
+    <div id="view-solutions" class="hidden">
+        <div style="padding: 12px 20px; background: #111827; color: white; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 15;">
+            <span onclick="showView('view-analysis')" style="cursor:pointer; font-weight:bold;">← Back to Scorecard</span>
+        </div>
+        
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+            <div class="f-tab active" id="tab-all" onclick="renderSolutions('all')">All</div>
+            <div class="f-tab" id="tab-correct" onclick="renderSolutions('correct')">Correct</div>
+            <div class="f-tab" id="tab-wrong" onclick="renderSolutions('wrong')">Wrong</div>
+            <div class="f-tab" id="tab-skipped" onclick="renderSolutions('skipped')">Skipped</div>
+        </div>
+
+        <div id="solutions-container" style="padding-bottom: 30px; background: #f4f5f8; min-height: 80vh;"></div>
+    </div>
+</div>
+
+<script>
+    const allSubjects = [
+        "Crop Science", "Biotech & Plant Breeding", "Soil & Water Cons.", 
+        "Agriculture Extension", "Ag. Economics & Schemes", 
+        "Dairy & Animal Husbandry", "Computer & IT", "UP General Knowledge"
+    ];
+
+    // Data with 5th Option added to every question
+    const quizData = [
+        {
+            id: 1, subject: "Crop Science", format: "Find the Incorrect Statement",
+            qEng: "Which of the following statements regarding Wheat cultivation in India is INCORRECT?",
+            qHin: "भारत में गेहूं की खेती के संबंध में निम्नलिखित में से कौन सा कथन गलत है?",
+            options: [
+                { eng: "Dwarf wheat varieties were introduced in India from Mexico.", hin: "भारत में बौनी गेहूं की किस्में मैक्सिको से लाई गई थीं।" },
+                { eng: "Phalaris minor is considered one of the most problematic weeds of wheat.", hin: "फेलरिस माइनर (गुल्ली डंडा) को गेहूं के सबसे समस्याग्रस्त खरपतवारों में से एक माना जाता है।" },
+                { eng: "Wheat requires a hot and highly humid climate during the ripening stage.", hin: "पकने की अवस्था के दौरान गेहूं को गर्म और अत्यधिक आर्द्र जलवायु की आवश्यकता होती है।" },
+                { eng: "Sonalika and Kalyan Sona are popular high-yielding varieties of wheat.", hin: "सोनालिका और कल्याण सोना गेहूं की लोकप्रिय उच्च उपज देने वाली किस्में हैं।" },
+                { eng: "None of these", hin: "इनमें से कोई नहीं" }
+            ], correct: 2,
+            solutionPoints: [
+                { eng: "Wheat is a Rabi (winter) season crop that requires a cool climate during the vegetative stage.", hin: "गेहूं रबी (सर्दियों) मौसम की फसल है जिसे वानस्पतिक अवस्था के दौरान ठंडी जलवायु की आवश्यकता होती है।" },
+                { eng: "During the ripening/maturity stage, wheat strictly requires a dry and warm climate, NOT a humid one.", hin: "पकने/परिपक्वता अवस्था के दौरान, गेहूं को सख्ती से शुष्क और गर्म जलवायु की आवश्यकता होती है, न कि आर्द्र जलवायु की। इसलिए कथन 3 गलत है।" },
+                { eng: "Dr. Norman Borlaug introduced Mexican dwarf wheat varieties which triggered the Green Revolution.", hin: "डॉ. नॉर्मन बोरलॉग ने मैक्सिकन बौनी गेहूं की किस्में पेश कीं, जिससे हरित क्रांति शुरू हुई।" },
+                { eng: "Phalaris minor (Canary grass) is a prominent mimicry weed in wheat, heavily controlled by Isoproturon.", hin: "फेलरिस माइनर (गुल्ली डंडा) गेहूं में एक प्रमुख मिमिक्री खरपतवार है।" },
+                { eng: "Sonalika and Kalyan Sona were developed to be rust-resistant and high-yielding.", hin: "सोनालिका और कल्याण सोना को रस्ट-प्रतिरोधी और उच्च उपज देने के लिए विकसित किया गया था।" }
+            ]
+        },
+        {
+            id: 2, subject: "Biotech & Plant Breeding", format: "Multi-Statement",
+            qEng: "Consider the following statements regarding Bt Cotton in India:<br>I. It is currently the only Genetically Modified (GM) crop permitted for commercial cultivation in India.<br>II. It produces a Cry toxin derived from the soil bacterium Bacillus thuringiensis.<br>III. It provides resistance against all types of sucking pests.<br>Which of the statements given above are correct?",
+            qHin: "भारत में बीटी कपास के संबंध में निम्नलिखित कथनों पर विचार करें:<br>I. यह वर्तमान में भारत में व्यावसायिक खेती के लिए अनुमत एकमात्र आनुवंशिक रूप से संशोधित (GM) फसल है。<br>II. यह मिट्टी के जीवाणु बेसिलस थुरिंजिएंसिस से प्राप्त 'क्राय (Cry)' पैदा करता है。<br>III. यह सभी प्रकार के रस चूसने वाले कीटों के खिलाफ प्रतिरोध प्रदान करता है。<br>ऊपर दिए गए कथनों में से कौन सा/से सही है/हैं?",
+            options: [
+                { eng: "I and II only", hin: "केवल I और II" }, { eng: "II and III only", hin: "केवल II और III" },
+                { eng: "I and III only", hin: "केवल I और III" }, { eng: "I, II, and III", hin: "I, II, और III" },
+                { eng: "None of these", hin: "इनमें से कोई नहीं" }
+            ], correct: 0,
+            solutionPoints: [
+                { eng: "Bt Cotton was approved for commercial cultivation in India in 2002 by the GEAC.", hin: "भारत में 2002 में GEAC द्वारा बीटी कपास को व्यावसायिक खेती के लिए मंजूरी दी गई थी।" },
+                { eng: "Statement I is correct: To date, Bt Cotton remains the ONLY GM crop legally grown for commerce in India.", hin: "कथन I सही है: आज तक, बीटी कपास भारत में वाणिज्य के लिए कानूनी रूप से उगाई जाने वाली एकमात्र GM फसल है।" },
+                { eng: "Statement II is correct: 'Bt' stands for Bacillus thuringiensis, producing insecticidal 'Cry' proteins.", hin: "कथन II सही है: 'Bt' बेसिलस थुरिंजिएंसिस के लिए है।" },
+                { eng: "Statement III is INCORRECT: Bt Cotton provides resistance ONLY against lepidopteran pests like Bollworms.", hin: "कथन III गलत है: बीटी कपास केवल लेपिडोप्टेरान कीटों जैसे बॉलवर्म के खिलाफ प्रतिरोध प्रदान करता है।" },
+                { eng: "It does NOT protect against sucking pests such as aphids, jassids, or whiteflies.", hin: "यह रस चूसने वाले कीटों से नहीं बचाता है।" }
+            ]
+        },
+        {
+            id: 3, subject: "Soil & Water Cons.", format: "Assertion-Reason",
+            qEng: "<b>Assertion (A):</b> Drip irrigation is considered the most highly efficient method of water application in arid regions.<br><b>Reason (R):</b> Drip irrigation delivers water directly to the root zone at a slow rate, minimizing water loss.",
+            qHin: "<b>अभिकथन (A):</b> ड्रिप सिंचाई को शुष्क क्षेत्रों में पानी लगाने की सबसे कुशल विधि माना जाता है。<br><b>कारण (R):</b> ड्रिप सिंचाई सीधे जड़ क्षेत्र में धीमी गति से पानी पहुँचाती है, जिससे पानी के नुकसान को कम किया जा सकता है।",
+            options: [
+                { eng: "Both A and R are true and R is the correct explanation of A.", hin: "A और R दोनों सत्य हैं और R, A का सही स्पष्टीकरण है।" },
+                { eng: "Both A and R are true but R is NOT the correct explanation of A.", hin: "A और R दोनों सत्य हैं लेकिन R, A का सही स्पष्टीकरण नहीं है।" },
+                { eng: "A is true but R is false.", hin: "A सत्य है लेकिन R असत्य है।" },
+                { eng: "A is false but R is true.", hin: "A असत्य है लेकिन R सत्य है।" },
+                { eng: "None of these", hin: "इनमें से कोई नहीं" }
+            ], correct: 0,
+            solutionPoints: [
+                { eng: "Drip irrigation has a water use efficiency of 90-95%, the highest among all methods.", hin: "ड्रिप सिंचाई में जल उपयोग दक्षता 90-95% होती है।" },
+                { eng: "The Assertion (A) is completely true.", hin: "अभिकथन (A) पूरी तरह से सत्य है।" },
+                { eng: "The Reason (R) perfectly explains the assertion.", hin: "कारण (R) अभिकथन की पूरी तरह से व्याख्या करता है।" },
+                { eng: "It eliminates water run-off and deep percolation.", hin: "यह पानी के अपवाह (run-off) और गहरे रिसाव को समाप्त करता है।" },
+                { eng: "Fertigation can be seamlessly integrated with drip systems.", hin: "फर्टिगेशन को ड्रिप सिस्टम के साथ समेकित किया जा सकता है।" }
+            ]
+        },
+        {
+            id: 4, subject: "Agriculture Extension", format: "Which is NOT Incorrect (True)",
+            qEng: "Which of the following statements regarding the Krishi Vigyan Kendra (KVK) is NOT incorrect?",
+            qHin: "कृषि विज्ञान केंद्र (KVK) के संबंध में निम्नलिखित में से कौन सा कथन गलत नहीं है?",
+            options: [
+                { eng: "The first KVK in India was established in New Delhi in 1974.", hin: "भारत में पहला KVK वर्ष 1974 में नई दिल्ली में स्थापित किया गया था।" },
+                { eng: "KVKs operate under the Ministry of Rural Development.", hin: "KVK ग्रामीण विकास मंत्रालय के नियंत्रण में काम करते हैं।" },
+                { eng: "The core mandate of KVK is technology assessment and demonstration.", hin: "KVK का मुख्य जनादेश प्रौद्योगिकी मूल्यांकन और प्रदर्शन है।" },
+                { eng: "KVKs provide training strictly to agricultural graduates.", hin: "KVK सख्ती से कृषि स्नातकों को प्रशिक्षण प्रदान करते हैं।" },
+                { eng: "None of these", hin: "इनमें से कोई नहीं" }
+            ], correct: 2,
+            solutionPoints: [
+                { eng: "'NOT incorrect' means you have to find the TRUE statement.", hin: "'गलत नहीं है' का अर्थ है कि आपको 'सत्य' कथन खोजना है।" },
+                { eng: "Option 1 is false. The first KVK was established in Puducherry in 1974.", hin: "विकल्प 1 गलत है। पहला KVK पुडुचेरी में स्थापित किया गया था।" },
+                { eng: "Option 2 is false. KVKs are funded by ICAR.", hin: "विकल्प 2 गलत है। KVK को ICAR द्वारा वित्त पोषित किया जाता है।" },
+                { eng: "Option 3 is TRUE. The core mandate is Technology Assessment, Refinement, and Demonstration.", hin: "विकल्प 3 सत्य है। मुख्य जनादेश प्रौद्योगिकी मूल्यांकन और प्रदर्शन है।" },
+                { eng: "Option 4 is false. They conduct vocational training for practicing farmers.", hin: "विकल्प 4 गलत है। वे किसानों के लिए प्रशिक्षण आयोजित करते हैं।" }
+            ]
+        },
+        {
+            id: 5, subject: "Ag. Economics & Schemes", format: "Matching",
+            qEng: "Match List I (Schemes) with List II (Year):<br><table class='match-table'><tr><th>List I</th><th>List II</th></tr><tr><td>A. PM-KISAN</td><td>1. 2015</td></tr><tr><td>B. PMFBY</td><td>2. 2016 (Feb)</td></tr><tr><td>C. Soil Health Card</td><td>3. 2016 (Apr)</td></tr><tr><td>D. e-NAM</td><td>4. 2019</td></tr></table>",
+            qHin: "सूची I (योजनाओं) को सूची II (वर्ष) के साथ सुमेलित करें:<br><table class='match-table'><tr><th>सूची I</th><th>सूची II</th></tr><tr><td>A. पीएम-किसान</td><td>1. 2015</td></tr><tr><td>B. पीएम फसल बीमा योजना</td><td>2. 2016 (फ़रवरी)</td></tr><tr><td>C. मृदा स्वास्थ्य कार्ड</td><td>3. 2016 (अप्रैल)</td></tr><tr><td>D. ई-नाम</td><td>4. 2019</td></tr></table>",
+            options: [
+                { eng: "A-4, B-2, C-1, D-3", hin: "A-4, B-2, C-1, D-3" },
+                { eng: "A-1, B-3, C-4, D-2", hin: "A-1, B-3, C-4, D-2" },
+                { eng: "A-4, B-1, C-2, D-3", hin: "A-4, B-1, C-2, D-3" },
+                { eng: "A-2, B-4, C-3, D-1", hin: "A-2, B-4, C-3, D-1" },
+                { eng: "None of these", hin: "इनमें से कोई नहीं" }
+            ], correct: 0,
+            solutionPoints: [
+                { eng: "PM-KISAN was formally launched on 24 February 2019 (A-4).", hin: "पीएम-किसान औपचारिक रूप से 24 फरवरी 2019 (A-4) को शुरू की गई थी।" },
+                { eng: "PMFBY was launched on 18 February 2016 in Madhya Pradesh (B-2).", hin: "PMFBY 18 फरवरी 2016 को शुरू की गई थी (B-2)।" },
+                { eng: "The Soil Health Card Scheme was launched on 19 February 2015 (C-1).", hin: "मृदा स्वास्थ्य कार्ड योजना 19 फरवरी 2015 को शुरू की गई थी (C-1)।" },
+                { eng: "e-NAM is an electronic trading portal launched on 14 April 2016 (D-3).", hin: "ई-नाम 14 अप्रैल 2016 (D-3) को लॉन्च किया गया था।" },
+                { eng: "The correct matching code is A-4, B-2, C-1, D-3.", hin: "इसलिए, सही मिलान कूट A-4, B-2, C-1, D-3 है।" }
+            ]
+        },
+        {
+            id: 6, subject: "Dairy & Animal Husbandry", format: "One-liner",
+            qEng: "Which organic acid is primarily responsible for the souring and curdling of milk?",
+            qHin: "दूध के खट्टे होने और फटने के लिए मुख्य रूप से कौन सा कार्बनिक अम्ल जिम्मेदार है?",
+            options: [
+                { eng: "Citric acid", hin: "साइट्रिक एसिड" }, { eng: "Lactic acid", hin: "लैक्टिक एसिड" },
+                { eng: "Acetic acid", hin: "एसिटिक एसिड" }, { eng: "Ascorbic acid", hin: "एस्कॉर्बिक एसिड" },
+                { eng: "None of these", hin: "इनमें से कोई नहीं" }
+            ], correct: 1,
+            solutionPoints: [
+                { eng: "Lactic acid is responsible for the souring of milk.", hin: "लैक्टिक एसिड दूध के खट्टे होने के लिए जिम्मेदार है।" },
+                { eng: "Fresh milk naturally contains lactose sugar.", hin: "ताजे दूध में लैक्टोज शर्करा (sugar) होती है।" },
+                { eng: "Lactobacillus bacteria ferment this lactose sugar.", hin: "लैक्टोबैसिलस प्रजाति इस लैक्टोज का किण्वन करते हैं।" },
+                { eng: "This process converts lactose directly into lactic acid.", hin: "यह प्रक्रिया लैक्टोज को लैक्टिक एसिड में बदल देती है।" },
+                { eng: "The drop in pH causes casein to coagulate, forming solid curds.", hin: "पीएच कम होने के कारण कैसिइन जमा होकर दही बनाता है।" }
+            ]
+        },
+        {
+            id: 7, subject: "Computer & IT", format: "One-liner",
+            qEng: "In the context of the Internet, what is the full form of 'URL'?",
+            qHin: "इंटरनेट के संदर्भ में, 'URL' का पूर्ण रूप क्या है?",
+            options: [
+                { eng: "Universal Resource Locator", hin: "यूनिवर्सल रिसोर्स लोकेटर" },
+                { eng: "Uniform Resource Locator", hin: "यूनिफ़ॉर्म रिसोर्स लोकेटर" },
+                { eng: "Unified Reference Link", hin: "यूनिफाइड रेफरेंस लिंक" },
+                { eng: "Uniform Routing Link", hin: "यूनिफ़ॉर्म राउटिंग लिंक" },
+                { eng: "None of these", hin: "इनमें से कोई नहीं" }
+            ], correct: 1,
+            solutionPoints: [
+                { eng: "URL stands for Uniform Resource Locator.", hin: "URL का अर्थ यूनिफ़ॉर्म रिसोर्स लोकेटर है।" },
+                { eng: "It is colloquially known as a web address.", hin: "इसे वेब एड्रेस (web address) के रूप में जाना जाता है।" },
+                { eng: "It specifies the location of a web page on the Internet.", hin: "यह इंटरनेट पर वेब पेज का स्थान निर्दिष्ट करता है।" },
+                { eng: "A typical URL consists of: Protocol + Domain Name + Path.", hin: "एक विशिष्ट URL में शामिल होते हैं: प्रोटोकॉल + डोमेन नाम + पथ।" },
+                { eng: "It was developed by Tim Berners-Lee in 1994.", hin: "इसे टिम बर्नर्स-ली द्वारा 1994 में विकसित किया गया था।" }
+            ]
+        },
+        {
+            id: 8, subject: "UP General Knowledge", format: "Geography Focus",
+            qEng: "Which of the following districts of Uttar Pradesh shares its international border with Nepal?",
+            qHin: "उत्तर प्रदेश का निम्नलिखित में से कौन सा जिला नेपाल के साथ अपनी अंतर्राष्ट्रीय सीमा साझा करता है?",
+            options: [
+                { eng: "Sitapur", hin: "सीतापुर" }, { eng: "Pilibhit", hin: "पीलीभीत" },
+                { eng: "Ayodhya", hin: "अयोध्या" }, { eng: "Gonda", hin: "गोंडा" },
+                { eng: "None of these", hin: "इनमें से कोई नहीं" }
+            ], correct: 1,
+            solutionPoints: [
+                { eng: "UP shares an international boundary only with Nepal.", hin: "उत्तर प्रदेश केवल नेपाल के साथ अंतर्राष्ट्रीय सीमा साझा करता है।" },
+                { eng: "The length of the UP-Nepal border is approximately 579 km.", hin: "यूपी-नेपाल सीमा की लंबाई लगभग 579 किमी है।" },
+                { eng: "Exactly 7 districts of UP touch the Nepal border.", hin: "यूपी के 7 जिले नेपाल सीमा को छूते हैं।" },
+                { eng: "These are: Pilibhit, Lakhimpur Kheri, Bahraich, Shravasti, Balrampur, Siddharthnagar, and Maharajganj.", hin: "ये हैं: पीलीभीत, लखीमपुर खीरी, बहराइच, श्रावस्ती, बलरामपुर, सिद्धार्थनगर और महराजगंज।" },
+                { eng: "Among the options, only Pilibhit is on the border.", hin: "विकल्पों में से केवल पीलीभीत सीमा पर है।" }
+            ]
+        }
+    ];
+
+    const totalQuestionsFormat = 100;
+    const negMarking = 0.25;
+    let currentQuestionIndex = 0;
+    let userAnswers = new Array(quizData.length).fill(null);
+    let timeLeft = 7200;
+    let timerInterval;
+
+    function showView(viewId, filterType = 'all') {
+        document.getElementById('view-instructions').classList.add('hidden');
+        document.getElementById('view-quiz').classList.add('hidden');
+        document.getElementById('view-analysis').classList.add('hidden');
+        document.getElementById('view-solutions').classList.add('hidden');
+        
+        document.getElementById(viewId).classList.remove('hidden');
+        
+        if(viewId === 'view-analysis' || viewId === 'view-solutions') {
+            document.getElementById('header-timer-section').classList.add('hidden');
+            if(viewId === 'view-solutions') renderSolutions(filterType);
+        } else {
+            document.getElementById('header-timer-section').classList.remove('hidden');
+        }
+        window.scrollTo(0,0);
+    }
+
+    function startTest() {
+        showView('view-quiz');
+        currentQuestionIndex = 0;
+        userAnswers.fill(null);
+        timeLeft = 7200;
+        loadQuestion();
+        startTimer();
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let m = Math.floor(timeLeft / 60).toString().padStart(3, '0');
+            let s = (timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('timer').innerText = `🕒 ${m}:${s}`;
+            if(timeLeft <= 0) { clearInterval(timerInterval); finishTest(); }
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        const q = quizData[currentQuestionIndex];
+        document.getElementById('q-number').innerText = currentQuestionIndex + 1;
+        document.getElementById('q-subject').innerText = q.subject;
+        
+        document.getElementById('question-text').innerHTML = `
+            <div class="q-format-badge">${q.format}</div>
+            <div class="eng-text">Q${currentQuestionIndex + 1}. ${q.qEng}</div>
+            <div class="hin-text">${q.qHin}</div>
+        `;
+        
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+        
+        q.options.forEach((opt, index) => {
+            const div = document.createElement('div');
+            div.className = `option ${userAnswers[currentQuestionIndex] === index ? 'selected' : ''}`;
+            div.onclick = () => { userAnswers[currentQuestionIndex] = index; loadQuestion(); };
+            div.innerHTML = `<span class="option-num">${index + 1}.</span><div><div class="opt-eng">${opt.eng}</div><div class="opt-hin">${opt.hin}</div></div>`;
+            optionsContainer.appendChild(div);
+        });
+
+        const btnPrev = document.getElementById('btn-prev');
+        if(currentQuestionIndex === 0) {
+            btnPrev.disabled = true;
+        } else {
+            btnPrev.disabled = false;
+        }
+
+        const btnNext = document.getElementById('btn-next');
+        if(currentQuestionIndex === quizData.length - 1) {
+            btnNext.innerText = "Submit Test"; btnNext.className = "btn btn-red";
+        } else {
+            btnNext.innerText = "Save & Next"; btnNext.className = "btn btn-blue";
+        }
+    }
+
+    function clearSelection() { userAnswers[currentQuestionIndex] = null; loadQuestion(); }
+    
+    function goPrevious() {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            loadQuestion();
+        }
+    }
+
+    function saveAndNext() {
+        if (currentQuestionIndex < quizData.length - 1) { 
+            currentQuestionIndex++; 
+            loadQuestion(); 
+        }
+        else showSubmitModal();
+    }
+
+    function showSubmitModal() {
+        let attempted = userAnswers.filter(ans => ans !== null).length;
+        document.getElementById('modal-attempted').innerText = attempted;
+        document.getElementById('modal-unattempted').innerText = totalQuestionsFormat - attempted;
+        document.getElementById('submit-modal').classList.remove('hidden');
+    }
+
+    function closeSubmitModal() { document.getElementById('submit-modal').classList.add('hidden'); }
+
+    function finishTest() {
+        clearInterval(timerInterval); closeSubmitModal(); calculateResults(); showView('view-analysis');
+    }
+
+    function calculateResults() {
+        let correct = 0, wrong = 0, skipped = 0;
+        let subjectStats = {};
+        allSubjects.forEach(sub => subjectStats[sub] = { total: 0, correct: 0, wrong: 0, score: 0 });
+
+        quizData.forEach((q, i) => {
+            let ans = userAnswers[i];
+            subjectStats[q.subject].total++;
+            if (ans === null) skipped++;
+            else if (ans === q.correct) { correct++; subjectStats[q.subject].correct++; subjectStats[q.subject].score += 1.0; }
+            else { wrong++; subjectStats[q.subject].wrong++; subjectStats[q.subject].score -= negMarking; }
+        });
+
+        // Add remaining dummy questions to skipped to simulate 100
+        skipped += (totalQuestionsFormat - quizData.length); 
+        
+        let finalScore = (correct * 1.0) - (wrong * negMarking);
+        let accuracy = (correct + wrong) > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0;
+
+        document.getElementById('final-score').innerText = `${finalScore.toFixed(2)} / ${totalQuestionsFormat}`;
+        document.getElementById('stat-correct').innerText = correct;
+        document.getElementById('stat-wrong').innerText = wrong;
+        document.getElementById('stat-skipped').innerText = skipped;
+        document.getElementById('stat-accuracy').innerText = `${accuracy}%`;
+
+        let tableHTML = `<tr><th>Subject</th><th class="col-right">Q's</th><th class="col-right">R</th><th class="col-right">W</th><th class="col-right">Score</th></tr>`;
+        allSubjects.forEach(sub => {
+            let st = subjectStats[sub];
+            let r = st.correct > 0 ? st.correct : '-';
+            let w = st.wrong > 0 ? st.wrong : '-';
+            let s = st.score !== 0 ? st.score.toFixed(2) : '-';
+            let t = st.total > 0 ? st.total : '-';
+            tableHTML += `<tr><td>${sub}</td><td class="col-right">${t}</td><td class="col-right" style="color:#16a34a">${r}</td><td class="col-right" style="color:#dc2626">${w}</td><td class="col-right" style="font-weight:bold; color:#1a73e8;">${s}</td></tr>`;
+        });
+        document.getElementById('subject-table-body').innerHTML = tableHTML;
+    }
+
+    // New Filtered Solutions Render Function
+    function renderSolutions(filterType = 'all') {
+        const container = document.getElementById('solutions-container');
+        container.innerHTML = '';
+
+        // Update active tab styling
+        document.querySelectorAll('.f-tab').forEach(tab => tab.classList.remove('active'));
+        document.getElementById('tab-' + filterType).classList.add('active');
+
+        let matchCount = 0;
+
+        quizData.forEach((q, i) => {
+            let userAns = userAnswers[i];
+            let isSkipped = userAns === null;
+            let isCorrect = userAns === q.correct;
+            let isWrong = !isSkipped && !isCorrect;
+
+            // Apply filter logic
+            if (filterType === 'correct' && !isCorrect) return;
+            if (filterType === 'wrong' && !isWrong) return;
+            if (filterType === 'skipped' && !isSkipped) return;
+
+            matchCount++;
+
+            let statusHTML = isSkipped ? `<span style="color:#6b7280;">Skipped</span>` : (isCorrect ? `<span style="color:#16a34a;">Correct (+1.0)</span>` : `<span style="color:#dc2626;">Wrong (-0.25)</span>`);
+
+            let pts = q.solutionPoints.map(p => `<li><span style="font-weight:500;">${p.eng}</span><span class="hin-point">${p.hin}</span></li>`).join('');
+
+            let html = `
+                <div class="solution-card">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:10px;">
+                        <span style="font-weight:bold; color:#1a73e8;">Q${i + 1}. <span style="font-size:11px; background:#e0e7ff; padding:2px 6px; border-radius:4px; margin-left:5px;">${q.subject}</span></span>
+                        <span style="font-size:13px; font-weight:bold;">${statusHTML}</span>
+                    </div>
+                    <div class="q-format-badge">${q.format}</div>
+                    <div style="margin-bottom:15px; font-size:15px;"><div style="font-weight:500;">${q.qEng}</div><div style="color:#555;">${q.qHin}</div></div>
+                    <div style="background:#f9fafb; padding:10px; border-radius:6px; font-size:14px; margin-bottom:15px;">
+                        <div style="margin-bottom:8px;"><span style="color:#6b7280; font-size:12px; display:block;">Your Answer:</span><span style="color:${isSkipped ? '#6b7280' : (isCorrect ? '#16a34a' : '#dc2626')}; font-weight:bold;">${isSkipped ? "Not Attempted" : q.options[userAns].eng}</span></div>
+                        <div><span style="color:#6b7280; font-size:12px; display:block;">Correct Answer:</span><span style="color:#16a34a; font-weight:bold;">${q.options[q.correct].eng}</span></div>
+                    </div>
+                    <div class="sol-points">
+                        <div style="font-weight:bold; margin-bottom:10px; color:#1a73e8;">Detailed Solution (विस्तृत हल):</div>
+                        <ul>${pts}</ul>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += html;
+        });
+
+        // Show empty message if no questions fall in the selected filter
+        if (matchCount === 0) {
+            container.innerHTML = `<div class="empty-msg">No questions found in this category. <br> (इस श्रेणी में कोई प्रश्न नहीं मिला।)</div>`;
+        }
+    }
+</script>
+
+</body>
+</html>
